@@ -2,6 +2,7 @@
   "name": "karma8",
   "version": "1.0.0",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "start": "rsbuild dev"
   },
@@ -11,6 +12,7 @@
   "description": "",
   "devDependencies": {
     "@rsbuild/core": "^1.7.5",
-    "@rsbuild/plugin-sass": "^1.5.1"
+    "@rsbuild/plugin-sass": "^1.5.1",
+    "normalize.css": "^8.0.1"
   }
 }
