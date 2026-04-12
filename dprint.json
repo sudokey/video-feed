@@ -1,0 +1,19 @@
+{
+  "lineWidth": 100,
+  "indentWidth": 4,
+  "typescript": {
+    "semiColons": "asi",
+    "quoteStyle": "alwaysSingle",
+    "nextControlFlowPosition": "nextLine"
+  },
+  "json": {},
+  "markdown": {},
+  "excludes": [
+    "**/node_modules",
+    "**/*-lock.json",
+    "./dist"
+  ],
+  "plugins": [
+    "https://plugins.dprint.dev/typescript-0.88.10.wasm",
+  ]
+}

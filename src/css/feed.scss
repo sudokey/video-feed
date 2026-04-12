@@ -1,0 +1,14 @@
+html {
+    scroll-snap-type: y mandatory;
+}
+
+.feed__item {
+    scroll-snap-align: start;
+    box-sizing: border-box;
+    height: 100dvh;
+    padding: 10px;
+}
+
+.feed__placeholder {
+    height: calc(var(--count, 0) * 100dvh);
+}

@@ -1,0 +1,22 @@
+const videoUrls = [
+    '/video/-425148686832983381.MP4',
+    '/video/-1381854028232193089.MP4',
+    '/video/-2466797579047759691.MP4',
+    '/video/-2635594312504430960.MP4',
+    '/video/-6974447037748169156.MP4',
+    '/video/3746059563046546718.MP4',
+    '/video/6702137189532704568.MP4',
+    '/video/6737137111559968548.MP4',
+    '/video/7578542087815133230.MP4',
+    '/video/7870372071727092435.MP4',
+]
+
+export class Api {
+    static async fetchVideos() {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                resolve(videoUrls)
+            }, 1000)
+        })
+    }
+}
