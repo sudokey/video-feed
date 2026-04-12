@@ -1,0 +1,16 @@
+{
+  "name": "karma8",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "rsbuild dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@rsbuild/core": "^1.7.5",
+    "@rsbuild/plugin-sass": "^1.5.1"
+  }
+}
