@@ -3,9 +3,13 @@ import { FeedPlayer } from './player'
 export class Feed {
     constructor(onLoadMore) {
         this.index = 0
-        this.prevIndex = null
-        this.players = new Map()
         this.onLoadMore = onLoadMore
+
+        this.pool = [
+            new FeedPlayer(),
+            new FeedPlayer(),
+            new FeedPlayer(),
+        ]
 
         this.videoUrls = []
 
@@ -29,7 +33,6 @@ export class Feed {
                 if (entry.isIntersecting) {
                     const newIndex = Number(entry.target.dataset.index)
                     if (this.index !== newIndex) {
-                        this.prevIndex = this.index
                         this.index = newIndex
                         this.render()
                     }
@@ -38,6 +41,17 @@ export class Feed {
         }, {
             threshold: 0.55,
         })
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                this.pool.forEach(p => p.pause())
+            }
+            else {
+                this.render()
+            }
+        })
+
+        this.render()
     }
 
     append(...urls) {
@@ -45,78 +59,66 @@ export class Feed {
         this.render()
     }
 
-    createPlayer(videoIndex) {
-        if (this.players.has(videoIndex)) {
-            return this.players.get(videoIndex)
-        }
-        const player = new FeedPlayer()
-        player.setSrc(this.videoUrls[videoIndex])
-        player.el.dataset.index = videoIndex
-        this.players.set(videoIndex, player)
-        return player
-    }
-
-    removePlayer(el) {
-        const index = Number(el.dataset.index)
-        const player = this.players.get(index)
-        if (player) player.destroy()
-        this.players.delete(index)
-        el.remove()
-    }
-
     render() {
-        const before = Math.max(0, this.index - 1)
-        const after = Math.max(0, this.videoUrls.length - this.index - 2)
+        const totalSlots = this.videoUrls.length + 1
+
+        // желаемые слоты в DOM
+        const start = Math.max(0, this.index - 1)
+        const end = Math.min(totalSlots - 1, this.index + 1)
+
+        const before = start
+        const after = Math.max(0, totalSlots - 1 - end)
 
         this.prevPlaceholder.style.setProperty('--count', before)
         this.nextPlaceholder.style.setProperty('--count', after)
 
         this.observer.disconnect()
 
-        const diff = this.index - this.prevIndex
-
-        if (this.prevIndex === null) {
-            const player0 = this.createPlayer(0)
-            const player1 = this.createPlayer(1)
-            this.list.append(player0.el, player1.el)
-        }
-        else if (diff === 1) {
-            if (this.list.children.length === 3) {
-                this.removePlayer(this.list.firstChild)
-            }
-
-            const nextIndex = this.index + 1
-            if (this.videoUrls[nextIndex]) {
-                const player = this.createPlayer(nextIndex)
-                this.list.appendChild(player.el)
-            }
-        }
-        else if (diff === -1) {
-            if (this.list.children.length === 3) {
-                this.removePlayer(this.list.lastChild)
-            }
-
-            const prevIndex = this.index - 1
-            if (this.videoUrls[prevIndex]) {
-                const player = this.createPlayer(prevIndex)
-                this.list.prepend(player.el)
-            }
+        // убрать лишние с начала
+        while (this.list.firstChild && Number(this.list.firstChild.dataset.index) < start) {
+            this.list.removeChild(this.list.firstChild)
         }
 
-        for (const [videoIndex, player] of this.players) {
-            if (videoIndex === this.index) {
+        // убрать лишние с конца
+        while (this.list.lastChild && Number(this.list.lastChild.dataset.index) > end) {
+            this.list.removeChild(this.list.lastChild)
+        }
+
+        // добавить недостающий сверху
+        if (!this.list.firstChild || Number(this.list.firstChild.dataset.index) > start) {
+            const free = this.pool.find(p => !this.list.contains(p.el))
+            free.el.dataset.index = start
+            this.list.prepend(free.el)
+        }
+
+        // добавить недостающий снизу
+        if (end > start && (!this.list.lastChild || Number(this.list.lastChild.dataset.index) < end)) {
+            const free = this.pool.find(p => !this.list.contains(p.el))
+            free.el.dataset.index = end
+            this.list.appendChild(free.el)
+        }
+
+        // src, play/pause, observer
+        for (const child of this.list.children) {
+            const index = Number(child.dataset.index)
+            const player = this.pool.find(p => p.el === child)
+            const src = this.videoUrls[index]
+
+            if (player.src !== src) {
+                player.setSrc(src)
+            }
+
+            if (index === this.index) {
                 player.play()
             }
             else {
                 player.pause()
             }
-        }
 
-        for (const child of this.list.children) {
             this.observer.observe(child)
         }
 
-        if (this.index >= this.videoUrls.length - 2) {
+        if (this.index >= totalSlots - 2) {
             this.onLoadMore()
         }
     }

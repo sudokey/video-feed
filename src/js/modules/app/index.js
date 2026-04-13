@@ -17,11 +17,15 @@ export class App {
 
         this.loading = true
 
-        await Api.fetchVideos()
-            .then(r => {
-                this.feed.append(...r)
-            })
-
-        this.loading = false
+        try {
+            const urls = await Api.fetchVideos()
+            this.feed.append(...urls)
+        }
+        catch (e) {
+            console.error('Failed to load videos:', e)
+        }
+        finally {
+            this.loading = false
+        }
     }
 }
