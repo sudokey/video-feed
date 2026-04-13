@@ -42,6 +42,7 @@ export class FeedPlayer {
 
         if (videoUrl) {
             this.video.src = videoUrl
+            this.video.load()
             this.loader.hidden = true
         }
         else {
